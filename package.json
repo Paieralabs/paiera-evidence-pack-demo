@@ -1,0 +1,17 @@
+{
+  "name": "paiera-evidence-pack-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sanitized, focused snapshot of the PAiERA Evidence Pack pipeline: deterministic food-safety matcher over a synthetic seed. Not the full PAiERA system.",
+  "scripts": {
+    "demo": "node demo/run_demo.js",
+    "test": "node test/test_demo.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.6.2",
+    "joi": "^18.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

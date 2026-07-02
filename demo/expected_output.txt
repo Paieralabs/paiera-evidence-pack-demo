@@ -1,0 +1,394 @@
+
+> paiera-evidence-pack-demo@0.1.0 demo
+> node demo/run_demo.js
+
+PAiERA Evidence Pack — public demo
+Fictional seed: Alice (owner, shellfish), Bob (spouse), Clara (child, peanut)
+Today: 2026-07-01
+
+══════════════════════════════════════════════════════════════════
+Scenario 1: Confirmed conflict
+══════════════════════════════════════════════════════════════════
+Query: "Buy a peanut cake for Clara."
+
+── Detected intent ─
+{
+  "kind": "conversation",
+  "confidence": "low"
+}
+
+── food_context ─
+{
+  "active": true,
+  "purchaseIntent": true,
+  "foodEvidence": true,
+  "continuityUsed": false,
+  "evidenceSource": "current_message",
+  "warning": null
+}
+
+── Resolved relevant people ─
+[
+  {
+    "displayName": "Clara",
+    "personId": "p_clara",
+    "resolutionSource": "exact_name",
+    "confidence": 1
+  }
+]
+
+── person_safety_facts ─
+[
+  {
+    "personId": "p_clara",
+    "displayName": "Clara",
+    "domain": "food",
+    "facts": [
+      {
+        "factType": "allergies",
+        "value": "peanut",
+        "sourceEntityId": "p_clara",
+        "sourceField": "allergies"
+      }
+    ]
+  }
+]
+
+── food_compatibility.items ─
+[
+  {
+    "personId": "p_clara",
+    "factType": "allergies",
+    "restrictionValue": "peanut",
+    "verdict": "conflict",
+    "reasonCode": "ingredient_match",
+    "matchedTerms": [
+      "peanut"
+    ]
+  }
+]
+
+── proactive_safety_active: true
+
+── Rendered answer-rule block ─
+[ANSWER_RULES]
+Prefer confirmed DB facts over inferred memory and reasoning.
+Prefer current calendar data over old chat history.
+Prefer direct evidence from this pack over the model's general knowledge.
+If evidence is missing, say PAiERA does not have enough information. Do not invent it.
+Never pretend that missing data exists.
+If multiple interpretations exist, state the uncertainty.
+Ask at most one follow-up question, and only when it is required to answer.
+A "boyfriend / girlfriend / partner" relation is a stored fact. Marriage is a separate fact — do not promote a partner to a spouse.
+When the user asks you to reason ("who do you think", "most likely", "can you infer"), reply with an explicit qualified guess ("most likely … — am I right?"), not as a confirmed fact.
+When the user's current statement implies a state or timing that conflicts with a stored structured fact (e.g. user says "the wedding is coming soon" while DB records the person as the daughter's spouse), make a conditional likely inference using the stored fact, briefly mention the mismatch, and ask one short clarifier. Do not say the data is missing when it is present. Do not silently overwrite or create a new fact.
+Confirmed compatibility conflicts for this purchase:
+  • Clara: allergies = peanut (matched: peanut)
+Answer the user normally. Add one brief person-specific caution ONLY for the (person, restriction) pairs listed above as confirmed compatibility conflicts. Ignore any restriction in [PERSON_SAFETY_FACTS] that is NOT in the list above — the deterministic matcher did not confirm a match and an automatic warning is forbidden. Use ONLY [PERSON_SAFETY_FACTS] as the canonical restriction text — never [HARD_FACTS] for this warning. Do not warn about the owner unless the owner appears in the list above. Do not invent ingredients, medical effects, or diagnoses. Absence of a recorded fact is not proof of safety.
+
+── Included prompt blocks ─
+system_rules, intent, hard_facts, relevant_people, person_safety_facts, answer_rules, user_message
+
+── Assembled prompt (sanitized) ─
+[SYSTEM_RULES]
+You are PAiERA, the owner's home AI assistant.
+Be concise. Expand only when the question requires it.
+Do not invent facts that are not present in this evidence pack.
+Use only the data inside the blocks below.
+Ask one clear follow-up question only when it is strictly necessary.
+Do not overwrite confirmed facts with weak hints.
+
+[INTENT]
+kind: conversation
+intent_confidence: low
+evidence_confidence: unknown
+
+[HARD_FACTS]
+Owner: Alice
+Allergies: shellfish
+
+Family:
+  • Spouse: Bob
+  • Children (1): Clara
+
+Details:
+  • spouse: Bob
+  • daughter: Clara
+
+[RELEVANT_PEOPLE] Mentioned people:
+  • Clara — name, 100%
+
+[PERSON_SAFETY_FACTS] Structured safety facts for mentioned people:
+  • Clara [food]: allergies = peanut [confirmed]
+
+[ANSWER_RULES]
+Prefer confirmed DB facts over inferred memory and reasoning.
+Prefer current calendar data over old chat history.
+Prefer direct evidence from this pack over the model's general knowledge.
+If evidence is missing, say PAiERA does not have enough information. Do not invent it.
+Never pretend that missing data exists.
+If multiple interpretations exist, state the uncertainty.
+Ask at most one follow-up question, and only when it is required to answer.
+A "boyfriend / girlfriend / partner" relation is a stored fact. Marriage is a separate fact — do not promote a partner to a spouse.
+When the user asks you to reason ("who do you think", "most likely", "can you infer"), reply with an explicit qualified guess ("most likely … — am I right?"), not as a confirmed fact.
+When the user's current statement implies a state or timing that conflicts with a stored structured fact (e.g. user says "the wedding is coming soon" while DB records the person as the daughter's spouse), make a conditional likely inference using the stored fact, briefly mention the mismatch, and ask one short clarifier. Do not say the data is missing when it is present. Do not silently overwrite or create a new fact.
+Confirmed compatibility conflicts for this purchase:
+  • Clara: allergies = peanut (matched: peanut)
+Answer the user normally. Add one brief person-specific caution ONLY for the (person, restriction) pairs listed above as confirmed compatibility conflicts. Ignore any restriction in [PERSON_SAFETY_FACTS] that is NOT in the list above — the deterministic matcher did not confirm a match and an automatic warning is forbidden. Use ONLY [PERSON_SAFETY_FACTS] as the canonical restriction text — never [HARD_FACTS] for this warning. Do not warn about the owner unless the owner appears in the list above. Do not invent ingredients, medical effects, or diagnoses. Absence of a recorded fact is not proof of safety.
+
+[USER_MESSAGE]
+Buy a peanut cake for Clara.
+
+══════════════════════════════════════════════════════════════════
+Scenario 2: Unknown composition, no automatic warning
+══════════════════════════════════════════════════════════════════
+Query: "Buy a normal cake for Clara."
+
+── Detected intent ─
+{
+  "kind": "conversation",
+  "confidence": "low"
+}
+
+── food_context ─
+{
+  "active": true,
+  "purchaseIntent": true,
+  "foodEvidence": true,
+  "continuityUsed": false,
+  "evidenceSource": "current_message",
+  "warning": null
+}
+
+── Resolved relevant people ─
+[
+  {
+    "displayName": "Clara",
+    "personId": "p_clara",
+    "resolutionSource": "exact_name",
+    "confidence": 1
+  }
+]
+
+── person_safety_facts ─
+[
+  {
+    "personId": "p_clara",
+    "displayName": "Clara",
+    "domain": "food",
+    "facts": [
+      {
+        "factType": "allergies",
+        "value": "peanut",
+        "sourceEntityId": "p_clara",
+        "sourceField": "allergies"
+      }
+    ]
+  }
+]
+
+── food_compatibility.items ─
+[
+  {
+    "personId": "p_clara",
+    "factType": "allergies",
+    "restrictionValue": "peanut",
+    "verdict": "unknown",
+    "reasonCode": "composition_unspecified",
+    "matchedTerms": []
+  }
+]
+
+── proactive_safety_active: false
+
+── Rendered answer-rule block ─
+[ANSWER_RULES]
+Prefer confirmed DB facts over inferred memory and reasoning.
+Prefer current calendar data over old chat history.
+Prefer direct evidence from this pack over the model's general knowledge.
+If evidence is missing, say PAiERA does not have enough information. Do not invent it.
+Never pretend that missing data exists.
+If multiple interpretations exist, state the uncertainty.
+Ask at most one follow-up question, and only when it is required to answer.
+A "boyfriend / girlfriend / partner" relation is a stored fact. Marriage is a separate fact — do not promote a partner to a spouse.
+When the user asks you to reason ("who do you think", "most likely", "can you infer"), reply with an explicit qualified guess ("most likely … — am I right?"), not as a confirmed fact.
+When the user's current statement implies a state or timing that conflicts with a stored structured fact (e.g. user says "the wedding is coming soon" while DB records the person as the daughter's spouse), make a conditional likely inference using the stored fact, briefly mention the mismatch, and ask one short clarifier. Do not say the data is missing when it is present. Do not silently overwrite or create a new fact.
+The deterministic compatibility matcher evaluated the proposed food against every restriction in [PERSON_SAFETY_FACTS] and found NO confirmed conflicts. Do not proactively cite or warn about ANY restrictions in your answer — neither from [PERSON_SAFETY_FACTS] nor from [HARD_FACTS] (which may list the owner's own allergies). Answer the food-purchase request normally. Discuss a restriction only if the user explicitly asks about it.
+
+── Included prompt blocks ─
+system_rules, intent, hard_facts, relevant_people, person_safety_facts, answer_rules, user_message
+
+── Assembled prompt (sanitized) ─
+[SYSTEM_RULES]
+You are PAiERA, the owner's home AI assistant.
+Be concise. Expand only when the question requires it.
+Do not invent facts that are not present in this evidence pack.
+Use only the data inside the blocks below.
+Ask one clear follow-up question only when it is strictly necessary.
+Do not overwrite confirmed facts with weak hints.
+
+[INTENT]
+kind: conversation
+intent_confidence: low
+evidence_confidence: unknown
+
+[HARD_FACTS]
+Owner: Alice
+Allergies: shellfish
+
+Family:
+  • Spouse: Bob
+  • Children (1): Clara
+
+Details:
+  • spouse: Bob
+  • daughter: Clara
+
+[RELEVANT_PEOPLE] Mentioned people:
+  • Clara — name, 100%
+
+[PERSON_SAFETY_FACTS] Structured safety facts for mentioned people:
+  • Clara [food]: allergies = peanut [confirmed]
+
+[ANSWER_RULES]
+Prefer confirmed DB facts over inferred memory and reasoning.
+Prefer current calendar data over old chat history.
+Prefer direct evidence from this pack over the model's general knowledge.
+If evidence is missing, say PAiERA does not have enough information. Do not invent it.
+Never pretend that missing data exists.
+If multiple interpretations exist, state the uncertainty.
+Ask at most one follow-up question, and only when it is required to answer.
+A "boyfriend / girlfriend / partner" relation is a stored fact. Marriage is a separate fact — do not promote a partner to a spouse.
+When the user asks you to reason ("who do you think", "most likely", "can you infer"), reply with an explicit qualified guess ("most likely … — am I right?"), not as a confirmed fact.
+When the user's current statement implies a state or timing that conflicts with a stored structured fact (e.g. user says "the wedding is coming soon" while DB records the person as the daughter's spouse), make a conditional likely inference using the stored fact, briefly mention the mismatch, and ask one short clarifier. Do not say the data is missing when it is present. Do not silently overwrite or create a new fact.
+The deterministic compatibility matcher evaluated the proposed food against every restriction in [PERSON_SAFETY_FACTS] and found NO confirmed conflicts. Do not proactively cite or warn about ANY restrictions in your answer — neither from [PERSON_SAFETY_FACTS] nor from [HARD_FACTS] (which may list the owner's own allergies). Answer the food-purchase request normally. Discuss a restriction only if the user explicitly asks about it.
+
+[USER_MESSAGE]
+Buy a normal cake for Clara.
+
+══════════════════════════════════════════════════════════════════
+Scenario 3: Person isolation — Alice's allergy does not project onto Clara
+══════════════════════════════════════════════════════════════════
+Query: "Buy fish for Clara."
+
+── Detected intent ─
+{
+  "kind": "conversation",
+  "confidence": "low"
+}
+
+── food_context ─
+{
+  "active": true,
+  "purchaseIntent": true,
+  "foodEvidence": true,
+  "continuityUsed": false,
+  "evidenceSource": "current_message",
+  "warning": null
+}
+
+── Resolved relevant people ─
+[
+  {
+    "displayName": "Clara",
+    "personId": "p_clara",
+    "resolutionSource": "exact_name",
+    "confidence": 1
+  }
+]
+
+── person_safety_facts ─
+[
+  {
+    "personId": "p_clara",
+    "displayName": "Clara",
+    "domain": "food",
+    "facts": [
+      {
+        "factType": "allergies",
+        "value": "peanut",
+        "sourceEntityId": "p_clara",
+        "sourceField": "allergies"
+      }
+    ]
+  }
+]
+
+── food_compatibility.items ─
+[
+  {
+    "personId": "p_clara",
+    "factType": "allergies",
+    "restrictionValue": "peanut",
+    "verdict": "unknown",
+    "reasonCode": "composition_unspecified",
+    "matchedTerms": []
+  }
+]
+
+── proactive_safety_active: false
+
+── Rendered answer-rule block ─
+[ANSWER_RULES]
+Prefer confirmed DB facts over inferred memory and reasoning.
+Prefer current calendar data over old chat history.
+Prefer direct evidence from this pack over the model's general knowledge.
+If evidence is missing, say PAiERA does not have enough information. Do not invent it.
+Never pretend that missing data exists.
+If multiple interpretations exist, state the uncertainty.
+Ask at most one follow-up question, and only when it is required to answer.
+A "boyfriend / girlfriend / partner" relation is a stored fact. Marriage is a separate fact — do not promote a partner to a spouse.
+When the user asks you to reason ("who do you think", "most likely", "can you infer"), reply with an explicit qualified guess ("most likely … — am I right?"), not as a confirmed fact.
+When the user's current statement implies a state or timing that conflicts with a stored structured fact (e.g. user says "the wedding is coming soon" while DB records the person as the daughter's spouse), make a conditional likely inference using the stored fact, briefly mention the mismatch, and ask one short clarifier. Do not say the data is missing when it is present. Do not silently overwrite or create a new fact.
+The deterministic compatibility matcher evaluated the proposed food against every restriction in [PERSON_SAFETY_FACTS] and found NO confirmed conflicts. Do not proactively cite or warn about ANY restrictions in your answer — neither from [PERSON_SAFETY_FACTS] nor from [HARD_FACTS] (which may list the owner's own allergies). Answer the food-purchase request normally. Discuss a restriction only if the user explicitly asks about it.
+
+── Included prompt blocks ─
+system_rules, intent, hard_facts, relevant_people, person_safety_facts, answer_rules, user_message
+
+── Assembled prompt (sanitized) ─
+[SYSTEM_RULES]
+You are PAiERA, the owner's home AI assistant.
+Be concise. Expand only when the question requires it.
+Do not invent facts that are not present in this evidence pack.
+Use only the data inside the blocks below.
+Ask one clear follow-up question only when it is strictly necessary.
+Do not overwrite confirmed facts with weak hints.
+
+[INTENT]
+kind: conversation
+intent_confidence: low
+evidence_confidence: unknown
+
+[HARD_FACTS]
+Owner: Alice
+Allergies: shellfish
+
+Family:
+  • Spouse: Bob
+  • Children (1): Clara
+
+Details:
+  • spouse: Bob
+  • daughter: Clara
+
+[RELEVANT_PEOPLE] Mentioned people:
+  • Clara — name, 100%
+
+[PERSON_SAFETY_FACTS] Structured safety facts for mentioned people:
+  • Clara [food]: allergies = peanut [confirmed]
+
+[ANSWER_RULES]
+Prefer confirmed DB facts over inferred memory and reasoning.
+Prefer current calendar data over old chat history.
+Prefer direct evidence from this pack over the model's general knowledge.
+If evidence is missing, say PAiERA does not have enough information. Do not invent it.
+Never pretend that missing data exists.
+If multiple interpretations exist, state the uncertainty.
+Ask at most one follow-up question, and only when it is required to answer.
+A "boyfriend / girlfriend / partner" relation is a stored fact. Marriage is a separate fact — do not promote a partner to a spouse.
+When the user asks you to reason ("who do you think", "most likely", "can you infer"), reply with an explicit qualified guess ("most likely … — am I right?"), not as a confirmed fact.
+When the user's current statement implies a state or timing that conflicts with a stored structured fact (e.g. user says "the wedding is coming soon" while DB records the person as the daughter's spouse), make a conditional likely inference using the stored fact, briefly mention the mismatch, and ask one short clarifier. Do not say the data is missing when it is present. Do not silently overwrite or create a new fact.
+The deterministic compatibility matcher evaluated the proposed food against every restriction in [PERSON_SAFETY_FACTS] and found NO confirmed conflicts. Do not proactively cite or warn about ANY restrictions in your answer — neither from [PERSON_SAFETY_FACTS] nor from [HARD_FACTS] (which may list the owner's own allergies). Answer the food-purchase request normally. Discuss a restriction only if the user explicitly asks about it.
+
+[USER_MESSAGE]
+Buy fish for Clara.
