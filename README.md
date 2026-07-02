@@ -28,6 +28,18 @@ technical review and is not yet published for reuse or redistribution.
 
 Tested locally with the Node/npm versions listed in `RUN_VERSIONS.txt`.
 
+## At a glance
+
+**Demonstrated memory flow.** Structured synthetic facts → Evidence Pack
+selection / projection → deterministic compatibility result → Prompt
+Assembler output. Every step is a pure read over the in-memory seed;
+the model never writes back.
+
+**No LLM is required to install, run, or test the default demo.** The
+optional `--with-llm` section further down is not part of the default
+execution path — `npm install`, `npm run demo`, and `npm test` all run
+offline and produce deterministic output.
+
 ## Quick start
 
 ```bash
